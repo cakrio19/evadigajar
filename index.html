@@ -28,19 +28,23 @@
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-lg border border-slate-200">
         <div>
           <label class="block text-sm font-semibold mb-1">Nama Guru *</label>
-          <input type="text" id="namaGuru" required placeholder="Contoh: Budi Santoso, S.Pd." class="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 outline-none">
+          <input type="text" id="namaGuru" required placeholder="Contoh: Budi Santoso, S.Pd." class="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 outline-none bg-white">
         </div>
         <div>
           <label class="block text-sm font-semibold mb-1">Mata Pelajaran / Kelas *</label>
-          <input type="text" id="mapelKelas" required placeholder="Contoh: IPA / Kelas VIII-A" class="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 outline-none">
+          <input type="text" id="mapelKelas" required placeholder="Contoh: IPA / Kelas VIII-A" class="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 outline-none bg-white">
         </div>
         <div>
           <label class="block text-sm font-semibold mb-1">Media Digital yang Digunakan *</label>
-          <input type="text" id="mediaDigital" required placeholder="Contoh: Quizizz / PhET Simulation / Canva" class="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 outline-none">
+          <input type="text" id="mediaDigital" required placeholder="Contoh: Quizizz / PhET Simulation / Canva" class="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 outline-none bg-white">
         </div>
         <div>
+          <label class="block text-sm font-semibold mb-1">Tautan Media yang Digunakan *</label>
+          <input type="url" id="tautanMedia" required placeholder="https://quizizz.com/..." class="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 outline-none bg-white">
+        </div>
+        <div class="md:col-span-2">
           <label class="block text-sm font-semibold mb-1">Tanggal Pelaksanaan *</label>
-          <input type="date" id="tanggal" required class="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 outline-none">
+          <input type="date" id="tanggal" required class="w-full md:w-1/2 px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 outline-none bg-white">
         </div>
       </div>
 
@@ -82,7 +86,7 @@
       </div>
     </form>
 
-    <!-- Area Hasil Evaluasi & Cetak PDF (Tersembunyi sebelum disubmit) -->
+    <!-- Area Hasil Evaluasi & Cetak PDF -->
     <div id="resultSection" class="hidden border-t-2 border-slate-200 p-6 bg-white">
       <div id="pdfArea" class="p-4 bg-white">
         <!-- Kop Laporan PDF -->
@@ -94,9 +98,9 @@
         <!-- Ringkasan Identitas -->
         <table class="w-full text-sm mb-4">
           <tr>
-            <td class="py-1 font-semibold w-48">Nama Guru</td>
+            <td class="py-1 font-semibold w-44">Nama Guru</td>
             <td class="py-1">: <span id="resNama"></span></td>
-            <td class="py-1 font-semibold w-40">Tanggal</td>
+            <td class="py-1 font-semibold w-36">Tanggal</td>
             <td class="py-1">: <span id="resTanggal"></span></td>
           </tr>
           <tr>
@@ -104,6 +108,10 @@
             <td class="py-1">: <span id="resMapel"></span></td>
             <td class="py-1 font-semibold">Media Digital</td>
             <td class="py-1">: <span id="resMedia"></span></td>
+          </tr>
+          <tr>
+            <td class="py-1 font-semibold">Tautan Media</td>
+            <td class="py-1 break-all" colspan="3">: <a id="resTautan" href="#" target="_blank" class="text-blue-600 underline"></a></td>
           </tr>
         </table>
 
@@ -251,6 +259,7 @@
         namaGuru: document.getElementById("namaGuru").value,
         mapelKelas: document.getElementById("mapelKelas").value,
         mediaDigital: document.getElementById("mediaDigital").value,
+        tautanMedia: document.getElementById("tautanMedia").value,
         tanggal: document.getElementById("tanggal").value,
         skor: skorArray,
         totalSkor: totalSkor,
@@ -263,6 +272,11 @@
       document.getElementById("ttdNama").innerText = payload.namaGuru;
       document.getElementById("resMapel").innerText = payload.mapelKelas;
       document.getElementById("resMedia").innerText = payload.mediaDigital;
+      
+      const linkEl = document.getElementById("resTautan");
+      linkEl.innerText = payload.tautanMedia;
+      linkEl.href = payload.tautanMedia;
+
       document.getElementById("resTanggal").innerText = payload.tanggal;
       document.getElementById("resSkor").innerText = totalSkor;
       document.getElementById("resPersen").innerText = persentase;
@@ -286,7 +300,7 @@
             headers: { "Content-Type": "text/plain;charset=utf-8" },
             body: JSON.stringify(payload)
           });
-          statusEl.innerText = "✓ Data berhasil tersimpan otomatis ke Google Sheets.";
+          statusEl.innerText = "✓ Data dan tautan media berhasil tersimpan ke Google Sheets.";
         } catch (err) {
           statusEl.innerText = "⚠ Gagal terhubung ke Google Sheets, namun laporan PDF tetap bisa diunduh.";
           statusEl.className = "text-sm font-medium text-amber-600";
