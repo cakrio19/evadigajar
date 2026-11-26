@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Instrumen Evaluasi Pemanfaatan Digitalisasi</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <style>
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans antialiased py-8 px-4">
+
+  <div class="max-w-4xl mx-auto bg-white shadow-md rounded-xl overflow-hidden border border-slate-200">
+    <!-- Header Aplikasi -->
+    <div class="bg-blue-700 text-white p-6">
+      <h1 class="text-2xl font-bold">Instrumen Evaluasi Pemanfaatan Digitalisasi</h1>
+      <p class="text-blue-100 text-sm mt-1">Lembar Penilaian & Refleksi Guru Terhadap Media Pembelajaran Digital</p>
+    </div>
+
+    <!-- Form Input -->
+    <form id="evalForm" class="p-6 space-y-6">
+      <!-- Identitas -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-lg border border-slate-200">
+        <div>
+          <label class="block text-sm font-semibold mb-1">Nama Guru *</label>
+          <input type="text" id="namaGuru" required placeholder="Contoh: Budi Santoso, S.Pd." class="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 outline-none">
+        </div>
+        <div>
+          <label class="block text-sm font-semibold mb-1">Mata Pelajaran / Kelas *</label>
+          <input type="text" id="mapelKelas" required placeholder="Contoh: IPA / Kelas VIII-A" class="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 outline-none">
+        </div>
+        <div>
+          <label class="block text-sm font-semibold mb-1">Media Digital yang Digunakan *</label>
+          <input type="text" id="mediaDigital" required placeholder="Contoh: Quizizz / PhET Simulation / Canva" class="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 outline-none">
+        </div>
+        <div>
+          <label class="block text-sm font-semibold mb-1">Tanggal Pelaksanaan *</label>
+          <input type="date" id="tanggal" required class="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 outline-none">
+        </div>
+      </div>
+
+      <!-- Keterangan Skala -->
+      <div class="bg-blue-50 border-l-4 border-blue-600 p-4 rounded text-sm">
+        <p class="font-bold text-blue-900 mb-1">Panduan Skala Penilaian (Likert 1–4):</p>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-2 text-blue-800">
+          <span><strong>1 = TS</strong> (Tidak Sesuai)</span>
+          <span><strong>2 = KS</strong> (Kurang Sesuai)</span>
+          <span><strong>3 = S</strong> (Sesuai)</span>
+          <span><strong>4 = SS</strong> (Sangat Sesuai)</span>
+        </div>
+      </div>
+
+      <!-- Tabel Pernyataan -->
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse border border-slate-300 text-sm">
+          <thead>
+            <tr class="bg-slate-200 text-slate-700">
+              <th class="border border-slate-300 p-2 w-10 text-center">No</th>
+              <th class="border border-slate-300 p-2 text-left">Aspek & Pernyataan Penilaian</th>
+              <th class="border border-slate-300 p-2 w-12 text-center">1<br><span class="text-xs font-normal">(TS)</span></th>
+              <th class="border border-slate-300 p-2 w-12 text-center">2<br><span class="text-xs font-normal">(KS)</span></th>
+              <th class="border border-slate-300 p-2 w-12 text-center">3<br><span class="text-xs font-normal">(S)</span></th>
+              <th class="border border-slate-300 p-2 w-12 text-center">4<br><span class="text-xs font-normal">(SS)</span></th>
+            </tr>
+          </thead>
+          <tbody id="questionsContainer">
+            <!-- Baris pernyataan di-render otomatis oleh JavaScript -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Tombol Submit -->
+      <div class="flex justify-end gap-3 pt-2 no-print">
+        <button type="submit" id="submitBtn" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-2.5 rounded-lg shadow transition flex items-center gap-2">
+          <span>Simpan & Hitung Hasil</span>
+        </button>
+      </div>
+    </form>
+
+    <!-- Area Hasil Evaluasi & Cetak PDF (Tersembunyi sebelum disubmit) -->
+    <div id="resultSection" class="hidden border-t-2 border-slate-200 p-6 bg-white">
+      <div id="pdfArea" class="p-4 bg-white">
+        <!-- Kop Laporan PDF -->
+        <div class="border-b-2 border-slate-800 pb-3 mb-4 text-center">
+          <h2 class="text-xl font-bold uppercase tracking-wide">Laporan Hasil Evaluasi Pemanfaatan Digitalisasi</h2>
+          <p class="text-xs text-slate-500">Instrumen Penilaian Mandiri Guru</p>
+        </div>
+
+        <!-- Ringkasan Identitas -->
+        <table class="w-full text-sm mb-4">
+          <tr>
+            <td class="py-1 font-semibold w-48">Nama Guru</td>
+            <td class="py-1">: <span id="resNama"></span></td>
+            <td class="py-1 font-semibold w-40">Tanggal</td>
+            <td class="py-1">: <span id="resTanggal"></span></td>
+          </tr>
+          <tr>
+            <td class="py-1 font-semibold">Mata Pelajaran / Kelas</td>
+            <td class="py-1">: <span id="resMapel"></span></td>
+            <td class="py-1 font-semibold">Media Digital</td>
+            <td class="py-1">: <span id="resMedia"></span></td>
+          </tr>
+        </table>
+
+        <!-- Rekap Skor -->
+        <div id="scoreCard" class="p-4 rounded-lg border mb-5">
+          <div class="flex flex-wrap justify-between items-center gap-4">
+            <div>
+              <p class="text-xs uppercase font-bold tracking-wider opacity-75">Kategori Hasil Evaluasi</p>
+              <h3 id="resTingkatan" class="text-xl font-extrabold mt-0.5"></h3>
+            </div>
+            <div class="text-right">
+              <p class="text-xs uppercase font-bold tracking-wider opacity-75">Total Skor & Persentase</p>
+              <p class="text-2xl font-black"><span id="resSkor"></span> / 40 (<span id="resPersen"></span>%)</p>
+            </div>
+          </div>
+          <p id="resDeskripsi" class="text-sm mt-2"></p>
+        </div>
+
+        <!-- Rekomendasi Tindak Lanjut -->
+        <div class="mb-6">
+          <h4 class="font-bold text-slate-800 border-b pb-1 mb-2">Rekomendasi Tindak Lanjut:</h4>
+          <ul id="resRekomendasi" class="list-disc pl-5 text-sm space-y-1.5 text-slate-700"></ul>
+        </div>
+
+        <!-- Rekap Jawaban Ringkas -->
+        <div class="mb-6">
+          <h4 class="font-bold text-slate-800 border-b pb-1 mb-2">Rincian Skor Per Indikator:</h4>
+          <div id="resDetailList" class="text-xs grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-1 text-slate-600"></div>
+        </div>
+
+        <!-- Kolom Tanda Tangan untuk PDF -->
+        <div class="flex justify-end mt-8 pt-4 text-sm">
+          <div class="text-center w-56">
+            <p>Guru Mata Pelajaran,</p>
+            <div class="h-16"></div>
+            <p id="ttdNama" class="font-bold underline"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tombol Aksi Setelah Hasil Muncul -->
+      <div class="flex flex-wrap justify-between items-center gap-3 mt-6 pt-4 border-t no-print">
+        <span id="saveStatus" class="text-sm font-medium text-emerald-600"></span>
+        <div class="flex gap-3">
+          <button type="button" onclick="resetForm()" class="px-4 py-2 border border-slate-300 rounded-lg text-sm font-semibold hover:bg-slate-50">
+            Isi Ulang
+          </button>
+          <button type="button" onclick="exportToPDF()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-5 py-2 rounded-lg shadow text-sm flex items-center gap-2">
+            <span>Unduh Laporan PDF</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // TEMPELKAN URL WEB APP GOOGLE APPS SCRIPT ANDA DI BAWAH INI:
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxtCYwk6jTrQ-R1St5IZFDcpkRMq2-U3xx6C4xGf2jLicYzBD177iLT-4lsOevH14rn/exec";
+    // =========================================================================
+
+    const questions = [
+      { aspek: "Keterlibatan Peserta Didik", text: "Peserta didik menunjukkan antusiasme tinggi dan berpartisipasi aktif saat menggunakan media digital." },
+      { aspek: "Keterlibatan Peserta Didik", text: "Peserta didik mampu mengikuti alur aktivitas digital secara mandiri tanpa bergantung penuh pada instruksi berulang." },
+      { aspek: "Ketercapaian Tujuan Pembelajaran", text: "Penggunaan media digital mempercepat atau mempermudah pencapaian Kriteria Ketercapaian Tujuan Pembelajaran (KKTP)." },
+      { aspek: "Ketercapaian Tujuan Pembelajaran", text: "Hasil evaluasi/kuis di akhir sesi menunjukkan peningkatan pemahaman dibandingkan metode konvensional." },
+      { aspek: "Kemudahan Akses", text: "Media digital dapat diakses dengan lancar oleh seluruh peserta didik menggunakan perangkat yang tersedia (HP/Laptop/Chromebook)." },
+      { aspek: "Kemudahan Akses", text: "Tampilan antarmuka (user interface) dan navigasi media mudah dipahami oleh peserta didik." },
+      { aspek: "Kualitas Interaksi", text: "Fitur dalam media mendorong komunikasi dua arah yang efektif antara guru dan peserta didik (tanya jawab/umpan balik)." },
+      { aspek: "Kualitas Interaksi", text: "Media memfasilitasi kolaborasi atau diskusi aktif antarsesama peserta didik." },
+      { aspek: "Manfaat Pemahaman Konsep", text: "Visualisasi, audio, atau simulasi pada media membantu menyederhanakan konsep materi yang abstrak/kompleks." },
+      { aspek: "Manfaat Pemahaman Konsep", text: "Contoh atau studi kasus interaktif di dalam media relevan dengan konteks kehidupan peserta didik." }
+    ];
+
+    // Set tanggal hari ini secara default
+    document.getElementById("tanggal").valueAsDate = new Date();
+
+    // Render tabel pernyataan
+    const tbody = document.getElementById("questionsContainer");
+    questions.forEach((q, idx) => {
+      const tr = document.createElement("tr");
+      tr.className = idx % 2 === 0 ? "bg-white" : "bg-slate-50";
+      tr.innerHTML = `
+        <td class="border border-slate-300 p-2 text-center font-semibold">${idx + 1}</td>
+        <td class="border border-slate-300 p-2">
+          <span class="text-xs font-bold text-blue-700 uppercase block">${q.aspek}</span>
+          <span>${q.text}</span>
+        </td>
+        ${[1, 2, 3, 4].map(val => `
+          <td class="border border-slate-300 p-2 text-center">
+            <input type="radio" name="q${idx}" value="${val}" required class="w-4 h-4 accent-blue-600 cursor-pointer">
+          </td>
+        `).join("")}
+      `;
+      tbody.appendChild(tr);
+    });
+
+    // Proses Submit Form
+    document.getElementById("evalForm").addEventListener("submit", async function(e) {
+      e.preventDefault();
+      const btn = document.getElementById("submitBtn");
+      btn.disabled = true;
+      btn.innerText = "Menyimpan data...";
+
+      const skorArray = [];
+      let totalSkor = 0;
+
+      for (let i = 0; i < questions.length; i++) {
+        const val = parseInt(document.querySelector(`input[name="q${i}"]:checked`).value);
+        skorArray.push(val);
+        totalSkor += val;
+      }
+
+      const persentase = Math.round((totalSkor / 40) * 100);
+      let tingkatan = "", deskripsi = "", rekomendasi = [], cardStyle = "";
+
+      if (totalSkor >= 31) {
+        tingkatan = "Tingkat 1: Optimal (Sangat Efektif)";
+        deskripsi = "Pemanfaatan digitalisasi berjalan sangat lancar, mudah diakses, memicu interaksi tinggi, dan terbukti membantu siswa memahami konsep.";
+        cardStyle = "bg-emerald-50 border-emerald-400 text-emerald-900";
+        rekomendasi = [
+          "Pertahankan dan kembangkan penggunaan media digital ini pada materi berikutnya dengan variasi aktivitas (gamifikasi atau proyek kolaboratif).",
+          "Dokumentasikan alur pembelajaran sebagai praktik baik (Best Practice) untuk dibagikan di Komunitas Belajar (Kombel) sekolah."
+        ];
+      } else if (totalSkor >= 21) {
+        tingkatan = "Tingkat 2: Cukup Optimal (Efektif dengan Catatan)";
+        deskripsi = "Media digital cukup membantu pembelajaran, namun masih ditemukan kendala teknis ringan, keterlibatan siswa belum merata, atau interaksi masih satu arah.";
+        cardStyle = "bg-amber-50 border-amber-400 text-amber-900";
+        rekomendasi = [
+          "Identifikasi titik lemah pada aspek yang mendapat skor 2 atau 3 (misal: siapkan versi luring/offline jika akses internet terkendala).",
+          "Sisipkan sesi diskusi kelompok kecil di sela-sela penggunaan media digital agar interaksi tidak hanya satu arah."
+        ];
+      } else {
+        tingkatan = "Tingkat 3: Perlu Perbaikan (Kurang Efektif)";
+        deskripsi = "Pemanfaatan digitalisasi mengalami banyak hambatan teknis, sulit diakses siswa, menyita waktu belajar, atau tidak berdampak pada pemahaman konsep.";
+        cardStyle = "bg-rose-50 border-rose-400 text-rose-900";
+        rekomendasi = [
+          "Ganti atau sederhanakan platform digital ke media yang lebih ringan kuota dan spesifikasi perangkat.",
+          "Gunakan pendekatan campuran (blended) dengan memfokuskan pembelajaran inti pada alat peraga fisik di kelas.",
+          "Berikan tutorial teknis singkat (5–10 menit) cara penggunaan aplikasi kepada peserta didik sebelum masuk ke materi inti."
+        ];
+      }
+
+      const payload = {
+        namaGuru: document.getElementById("namaGuru").value,
+        mapelKelas: document.getElementById("mapelKelas").value,
+        mediaDigital: document.getElementById("mediaDigital").value,
+        tanggal: document.getElementById("tanggal").value,
+        skor: skorArray,
+        totalSkor: totalSkor,
+        persentase: persentase,
+        tingkatan: tingkatan
+      };
+
+      // Tampilkan data ke area laporan
+      document.getElementById("resNama").innerText = payload.namaGuru;
+      document.getElementById("ttdNama").innerText = payload.namaGuru;
+      document.getElementById("resMapel").innerText = payload.mapelKelas;
+      document.getElementById("resMedia").innerText = payload.mediaDigital;
+      document.getElementById("resTanggal").innerText = payload.tanggal;
+      document.getElementById("resSkor").innerText = totalSkor;
+      document.getElementById("resPersen").innerText = persentase;
+      document.getElementById("resTingkatan").innerText = tingkatan;
+      document.getElementById("resDeskripsi").innerText = deskripsi;
+
+      const scoreCard = document.getElementById("scoreCard");
+      scoreCard.className = `p-4 rounded-lg border mb-5 ${cardStyle}`;
+
+      document.getElementById("resRekomendasi").innerHTML = rekomendasi.map(r => `<li>${r}</li>`).join("");
+      document.getElementById("resDetailList").innerHTML = questions.map((q, idx) =>
+        `<div><strong>${idx + 1}. ${q.aspek}:</strong> Skor ${skorArray[idx]}/4</div>`
+      ).join("");
+
+      // Kirim ke Google Apps Script jika URL sudah diisi
+      const statusEl = document.getElementById("saveStatus");
+      if (GAS_WEB_APP_URL && GAS_WEB_APP_URL !== "URL_WEB_APP_GAS_ANDA_DISINI") {
+        try {
+          await fetch(GAS_WEB_APP_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+          });
+          statusEl.innerText = "✓ Data berhasil tersimpan otomatis ke Google Sheets.";
+        } catch (err) {
+          statusEl.innerText = "⚠ Gagal terhubung ke Google Sheets, namun laporan PDF tetap bisa diunduh.";
+          statusEl.className = "text-sm font-medium text-amber-600";
+        }
+      } else {
+        statusEl.innerText = "ℹ Mode pratinjau (URL Google Apps Script belum diatur).";
+        statusEl.className = "text-sm font-medium text-slate-500";
+      }
+
+      document.getElementById("resultSection").classList.remove("hidden");
+      document.getElementById("resultSection").scrollIntoView({ behavior: "smooth" });
+      btn.disabled = false;
+      btn.innerText = "Simpan & Hitung Hasil";
+    });
+
+    // Fungsi Ekspor ke PDF
+    function exportToPDF() {
+      const element = document.getElementById("pdfArea");
+      const nama = document.getElementById("namaGuru").value || "Guru";
+      const opt = {
+        margin: 10,
+        filename: `Evaluasi_Digitalisasi_${nama.replace(/\s+/g, '_')}.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2 },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      };
+      html2pdf().set(opt).from(element).save();
+    }
+
+    function resetForm() {
+      document.getElementById("evalForm").reset();
+      document.getElementById("tanggal").valueAsDate = new Date();
+      document.getElementById("resultSection").classList.add("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  </script>
+</body>
+</html>
